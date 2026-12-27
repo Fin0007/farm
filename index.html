@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="《像素小镇物语》Pixel Town Stories —— 日系乡村治愈风 2D 像素模拟经营网页游戏" />
+  <title>像素小镇物语 · Pixel Town Stories</title>
+  <!-- 像素小木屋站点图标（内联 SVG，避免 favicon 404） -->
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%2383B9D2'/%3E%3Crect x='4' y='6' width='8' height='7' fill='%23F4E9CA'/%3E%3Crect x='2' y='5' width='12' height='2' fill='%238A5F42'/%3E%3Crect x='5' y='3' width='6' height='2' fill='%238A5F42'/%3E%3Crect x='7' y='9' width='2' height='4' fill='%23B88962'/%3E%3Crect x='2' y='13' width='12' height='3' fill='%238FBF78'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="assets/fonts/press-start-2p.css" />
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <!-- 游戏画布容器：Phaser 3 在这里创建 960×640 逻辑分辨率的画布 -->
+  <div id="game-shell">
+    <div id="game-root" aria-label="像素小镇物语游戏画面"></div>
+  </div>
+
+  <!-- 游戏设置弹窗：DOM 覆盖层，保证滑块输入清晰易用 -->
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-panel">
+      <h2 id="settings-title" class="modal-title">游戏设置</h2>
+      <p class="modal-subtitle">SOUND SETTINGS</p>
+
+      <div class="setting-row">
+        <label class="setting-label" for="bgm-volume">背景音乐</label>
+        <input id="bgm-volume" class="pixel-range" type="range" min="0" max="100" step="1" value="60" />
+        <span id="bgm-volume-value" class="setting-value">60%</span>
+      </div>
+
+      <div class="setting-row">
+        <label class="setting-label" for="sfx-volume">音效音量</label>
+        <input id="sfx-volume" class="pixel-range" type="range" min="0" max="100" step="1" value="80" />
+        <span id="sfx-volume-value" class="setting-value">80%</span>
+      </div>
+
+      <div class="modal-actions">
+        <button id="sfx-test" class="pixel-dom-btn" type="button">试听音效</button>
+        <button id="settings-close" class="pixel-dom-btn pixel-dom-btn--primary" type="button">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 通用确认弹窗（开始新游戏覆盖提示 / 删除存档二次确认） -->
+  <div id="confirm-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
+    <div class="modal-panel modal-panel--confirm">
+      <h2 id="confirm-title" class="modal-title">确认</h2>
+      <p id="confirm-subtitle" class="modal-subtitle">CONFIRM</p>
+      <p id="confirm-message" class="confirm-message"></p>
+      <div class="modal-actions">
+        <button id="confirm-cancel" class="pixel-dom-btn" type="button">取消</button>
+        <button id="confirm-ok" class="pixel-dom-btn pixel-dom-btn--primary" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示（继续游戏无存档、读取存档等反馈） -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <!-- 本地依赖：Phaser 3（已本地化，GitHub Pages 可直接部署） -->
+  <script src="lib/phaser.min.js"></script>
+  <!-- 配置与核心模块 -->
+  <script src="js/config.js"></script>
+  <script src="js/core/SaveManager.js"></script>
+  <!-- 日期 / 季节 / 天气系统 + 统一存档系统（依赖 SaveManager，供各场景调用） -->
+  <script src="js/core/TimeSystem.js"></script>
+  <script src="js/core/SaveSystem.js"></script>
+  <script src="js/core/AudioManager.js"></script>
+  <!-- 像素绘制与 UI 组件 -->
+  <script src="js/art/PixelDrawing.js"></script>
+  <script src="js/ui/PixelButton.js"></script>
+  <script src="js/ui/OverlayUI.js"></script>
+  <!-- 实体、地图与场景 -->
+  <script src="js/entities/Player.js"></script>
+  <script src="js/entities/Cat.js"></script>
+  <script src="js/entities/NPC.js"></script>
+  <script src="js/world/FarmMap.js"></script>
+  <!-- 农作物数据与种植系统 -->
+  <script src="js/data/CropData.js"></script>
+  <!-- 农场装饰系统（图鉴需在 InventorySystem 注册装饰物品前加载） -->
+  <script src="js/world/DecorationSystem.js"></script>
+  <script src="js/data/InventorySystem.js"></script>
+  <script src="js/core/EconomySystem.js"></script>
+  <!-- 订单与 NPC 对话系统 -->
+  <script src="js/systems/QuestSystem.js"></script>
+  <script src="js/systems/DialogueSystem.js"></script>
+  <script src="js/world/FarmPlot.js"></script>
+  <script src="js/world/CropSystem.js"></script>
+  <script src="js/scenes/MenuScene.js"></script>
+  <script src="js/scenes/CharacterSelectScene.js"></script>
+  <script src="js/scenes/FarmScene.js"></script>
+  <script src="js/scenes/ShopScene.js"></script>
+  <script src="js/scenes/DecorationShopScene.js"></script>
+  <!-- 启动入口 -->
+  <script src="js/main.js"></script>
+</body>
+</html>

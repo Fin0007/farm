@@ -1,0 +1,391 @@
+/* ==========================================================================
+   《像素小镇物语》页面样式
+   页面只承载画布与 DOM 覆盖层（设置弹窗 / 轻提示），主题色与游戏内保持一致
+   ========================================================================== */
+
+:root {
+  /* 规范六色：与游戏内共享的柔和奶油色系 */
+  --grass: #97c789;
+  --sprout: #d2e5b2;
+  --cream: #f6eed8;
+  --wood: #be9270;
+  --sky: #92c5dc;
+  --sakura: #eeb1a9;
+
+  /* 同色系辅助色 */
+  --cream-light: #fffaf0;
+  --cream-shade: #e8dcc2;
+  --wood-dark: #916c50;
+  --wood-deep: #765640;
+  --wood-shadow: #574235;
+  --grass-dark: #7faf73;
+
+  --font-cn: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans SC', 'Source Han Sans SC', 'Heiti SC', sans-serif;
+  --font-pixel: 'Press Start 2P', 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+}
+
+body {
+  overflow: hidden;
+  background: #2f3f35;
+  background-image: radial-gradient(circle at 50% 38%, #3e5341 0%, #2c3b32 62%, #212d27 100%);
+  color: var(--wood-deep);
+  font-family: var(--font-cn);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* --------------------------------------------------------------------------
+   画布容器
+   -------------------------------------------------------------------------- */
+#game-shell {
+  position: fixed;
+  inset: 0;
+}
+
+#game-root {
+  width: 100%;
+  height: 100%;
+}
+
+#game-root canvas {
+  display: block;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+/* 启动失败等提示 */
+.boot-error {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: 78%;
+  padding: 24px 28px;
+  background: var(--cream);
+  border: 4px solid var(--wood-dark);
+  box-shadow: 0 0 0 4px var(--wood), 8px 8px 0 rgba(0, 0, 0, 0.35);
+  font-size: 18px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* --------------------------------------------------------------------------
+   通用显隐
+   -------------------------------------------------------------------------- */
+.hidden {
+  display: none !important;
+}
+
+/* --------------------------------------------------------------------------
+   设置弹窗
+   -------------------------------------------------------------------------- */
+.modal {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(33, 45, 39, 0.62);
+}
+
+.modal-panel {
+  position: relative;
+  width: min(540px, 100%);
+  padding: 28px 32px 26px;
+  background: var(--cream);
+  border: 4px solid var(--wood-dark);
+  box-shadow:
+    0 0 0 4px var(--wood),
+    inset 0 0 0 4px var(--cream-light),
+    10px 10px 0 rgba(31, 22, 15, 0.4);
+  animation: panel-pop 0.18s steps(3, end);
+}
+
+@keyframes panel-pop {
+  0% {
+    transform: translateY(10px) scale(0.96);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.modal-title {
+  margin: 0;
+  text-align: center;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 6px;
+  color: var(--wood-deep);
+  text-shadow: 0 2px 0 var(--cream-light);
+}
+
+.modal-subtitle {
+  margin: 8px 0 22px;
+  text-align: center;
+  font-family: var(--font-pixel);
+  font-size: 10px;
+  letter-spacing: 3px;
+  color: var(--wood);
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 4px;
+}
+
+.setting-row + .setting-row {
+  margin-top: 4px;
+  border-top: 3px dashed rgba(184, 137, 98, 0.45);
+}
+
+.setting-label {
+  flex: 0 0 92px;
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--wood-deep);
+}
+
+.setting-value {
+  flex: 0 0 62px;
+  text-align: right;
+  font-family: var(--font-pixel);
+  font-size: 12px;
+  color: var(--wood-dark);
+}
+
+/* 像素风滑块 */
+.pixel-range {
+  --fill: 50%;
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 30px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.pixel-range:focus-visible {
+  outline: 3px dashed var(--sky);
+  outline-offset: 4px;
+}
+
+.pixel-range::-webkit-slider-runnable-track {
+  height: 16px;
+  background: linear-gradient(
+    to right,
+    var(--grass) 0,
+    var(--grass) var(--fill),
+    var(--cream-shade) var(--fill),
+    var(--cream-shade) 100%
+  );
+  border: 3px solid var(--wood-dark);
+  box-shadow: inset 0 2px 0 rgba(78, 54, 38, 0.22);
+}
+
+.pixel-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 26px;
+  margin-top: -8px;
+  background: var(--sakura);
+  border: 3px solid var(--wood-deep);
+  box-shadow: inset 0 0 0 3px var(--cream-light);
+}
+
+.pixel-range::-moz-range-track {
+  height: 10px;
+  background: var(--cream-shade);
+  border: 3px solid var(--wood-dark);
+}
+
+.pixel-range::-moz-range-progress {
+  height: 10px;
+  background: var(--grass);
+}
+
+.pixel-range::-moz-range-thumb {
+  width: 14px;
+  height: 20px;
+  border-radius: 0;
+  background: var(--sakura);
+  border: 3px solid var(--wood-deep);
+  box-shadow: inset 0 0 0 3px var(--cream-light);
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 24px;
+}
+
+/* 像素风 DOM 按钮 */
+.pixel-dom-btn {
+  min-width: 132px;
+  padding: 12px 20px;
+  font-family: var(--font-cn);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  color: var(--wood-deep);
+  background: var(--cream-light);
+  border: 3px solid var(--wood-dark);
+  box-shadow: 0 4px 0 var(--wood-dark), 0 0 0 3px var(--wood);
+  cursor: pointer;
+  transition: transform 0.08s steps(2, end), background-color 0.08s steps(2, end), color 0.08s steps(2, end);
+}
+
+.pixel-dom-btn:hover,
+.pixel-dom-btn:focus-visible {
+  background: var(--sprout);
+  color: var(--wood-shadow);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 0 var(--wood-dark), 0 0 0 3px var(--sakura);
+  outline: none;
+}
+
+.pixel-dom-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 2px 0 var(--wood-dark), 0 0 0 3px var(--wood);
+}
+
+.pixel-dom-btn--primary {
+  background: var(--sakura);
+  color: var(--wood-shadow);
+}
+
+.pixel-dom-btn--primary:hover,
+.pixel-dom-btn--primary:focus-visible {
+  background: var(--sprout);
+}
+
+.pixel-dom-btn--danger {
+  background: var(--sakura);
+  color: var(--wood-shadow);
+}
+
+.pixel-dom-btn--danger:hover,
+.pixel-dom-btn--danger:focus-visible {
+  background: #d98e87;
+  color: var(--wood-shadow);
+}
+
+/* 确认弹窗文案 */
+.modal-panel--confirm {
+  width: min(500px, 100%);
+}
+
+.confirm-message {
+  margin: 0 0 4px;
+  min-height: 72px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  white-space: pre-line;
+  text-align: center;
+  font-size: 19px;
+  font-weight: 700;
+  line-height: 1.8;
+  letter-spacing: 1px;
+  color: var(--wood-deep);
+}
+
+/* --------------------------------------------------------------------------
+   轻提示 Toast
+   -------------------------------------------------------------------------- */
+.toast {
+  position: fixed;
+  left: 50%;
+  top: 26px;
+  z-index: 80;
+  pointer-events: none;
+  max-width: min(620px, calc(100vw - 32px));
+  padding: 14px 26px;
+  transform: translate(-50%, -14px);
+  background: var(--cream);
+  border: 4px solid var(--wood-dark);
+  box-shadow: 0 0 0 4px var(--wood), 0 6px 0 rgba(31, 22, 15, 0.35);
+  color: var(--wood-deep);
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.7;
+  letter-spacing: 1px;
+  text-align: center;
+  white-space: pre-line;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.18s steps(3, end), transform 0.18s steps(3, end);
+}
+
+.toast.show {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+/* --------------------------------------------------------------------------
+   小屏适配与减少动态效果
+   -------------------------------------------------------------------------- */
+@media (max-width: 560px) {
+  .modal-panel {
+    padding: 22px 18px 20px;
+  }
+
+  .modal-title {
+    font-size: 24px;
+  }
+
+  .setting-label {
+    flex-basis: 76px;
+    font-size: 16px;
+  }
+
+  .setting-value {
+    flex-basis: 52px;
+    font-size: 10px;
+  }
+
+  .pixel-dom-btn {
+    min-width: 112px;
+    padding: 10px 14px;
+    font-size: 15px;
+  }
+
+  .toast {
+    top: 14px;
+    font-size: 15px;
+    padding: 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-panel {
+    animation: none;
+  }
+
+  .pixel-dom-btn,
+  .toast {
+    transition: none;
+  }
+}
